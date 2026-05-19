@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #FFF9E6 0%, #FFF0F5 50%, #F0F4FF 100%);
+    min-height: 100vh;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF);
+    padding: 32px 20px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '🌍✨🕌🌙⭐';
+    position: absolute;
+    font-size: 60px;
+    opacity: 0.15;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    letter-spacing: 20px;
+    white-space: nowrap;
+  }
+  .hero h1 { font-family:'Fredoka One',cursive; font-size:32px; color:white; text-shadow:2px 3px 0 rgba(0,0,0,.2); position:relative; z-index:1; margin-bottom:6px; }
+  .hero p { color:rgba(255,255,255,.92); font-size:15px; font-weight:700; position:relative; z-index:1; }
+
+  .tabs {
+    display:flex; background:white; border-bottom:3px solid #FFD93D;
+    overflow-x:auto; padding:0 8px; gap:4px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+  .tab {
+    padding:12px 14px; font-family:'Nunito',sans-serif; font-weight:800; font-size:13px;
+    border:none; background:none; cursor:pointer; white-space:nowrap; color:#888;
+    border-bottom:3px solid transparent; margin-bottom:-3px; transition:all .2s;
+  }
+  .tab.active { color:#FF6B6B; border-bottom-color:#FF6B6B; }
+  .tab:hover:not(.active) { color:#FFD93D; }
+
+  .content { padding:20px 16px; max-width:700px; margin:0 auto; }
+  .section { display:none; }
+  .section.active { display:block; animation: fadeUp .35s ease both; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+  .section-title {
+    font-family:'Fredoka One',cursive; font-size:22px; color:#333;
+    margin-bottom:16px; display:flex; align-items:center; gap:8px;
+  }
+
+  /* ── VOCAB CARDS ── */
+  .vocab-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:10px; margin-bottom:20px;
+  }
+  .vocab-card {
+    background:white; border-radius:14px; padding:14px 16px;
+    border-left:5px solid #FF6B6B;
+    box-shadow:0 3px 10px rgba(0,0,0,.07);
+    animation:popIn .4s ease both; cursor:pointer; transition:transform .2s;
+  }
+  .vocab-card:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.12); }
+  .vocab-card:nth-child(3n+1) { border-left-color:#FF6B6B; }
+  .vocab-card:nth-child(3n+2) { border-left-color:#4D96FF; }
+  .vocab-card:nth-child(3n)   { border-left-color:#6BCB77; }
+
+  .arabic-script {
+    font-size:22px; color:#555; text-align:right; direction:rtl;
+    margin-bottom:4px; font-weight:700; line-height:1.4;
+    font-family:'Segoe UI','Arial',sans-serif;
+  }
+  .franco { font-family:'Fredoka One',cursive; font-size:17px; color:#333; margin-bottom:2px; }
+  .translation { font-size:13px; color:#888; margin-top:3px; font-weight:700; }
+  .phonetic { font-size:12px; color:#aaa; font-style:italic; margin-top:2px; }
+
+  /* ── PHRASE CARDS ── */
+  .phrase-card {
+    background:white; border-radius:16px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 3px 12px rgba(0,0,0,.07); border-top:4px solid #FFD93D;
+    animation:popIn .4s ease both;
+  }
+  .phrase-script {
+    font-size:20px; color:#4D96FF; text-align:right; direction:rtl;
+    margin-bottom:4px; font-weight:700; font-family:'Segoe UI','Arial',sans-serif;
+  }
+  .phrase-arabic { font-family:'Fredoka One',cursive; font-size:18px; color:#FF6B6B; margin-bottom:3px; }
+  .phrase-eng { font-size:13px; color:#555; font-weight:700; }
+
+  @keyframes popIn { from{opacity:0;transform:scale(.92) translateY(8px);} to{opacity:1;transform:scale(1) translateY(0);} }
+
+  /* ── TIP BOX ── */
+  .tip-box {
+    background:linear-gradient(135deg,#FFF9E6,#FFF0E0);
+    border:2px dashed #FFD93D; border-radius:14px;
+    padding:14px 16px; margin-bottom:16px;
+    font-size:14px; color:#555; line-height:1.6; font-weight:700;
+  }
+  .tip-box strong { color:#FF6B6B; }
+
+  .sub-title {
+    font-family:'Fredoka One',cursive; font-size:16px; color:#666;
+    margin:18px 0 8px; display:flex; align-items:center; gap:6px;
+  }
+
+  /* ── NUMBER CARDS ── */
+  .numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .num-card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px 12px 14px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,.09);
+    animation: popIn .4s ease both;
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .num-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.14); }
+  .num-badge {
+    position: absolute;
+    top: 10px; left: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 13px;
+    color: white;
+    background: var(--nc, #FF6B6B);
+    border-radius: 999px;
+    padding: 1px 9px;
+    font-weight: 400;
+  }
+  .num-arabic-script {
+    font-size: 28px;
+    color: #444;
+    direction: rtl;
+    font-family: 'Segoe UI', 'Arial', sans-serif;
+    font-weight: 700;
+    margin-bottom: 6px;
+    margin-top: 8px;
+  }
+  .num-franco {
+    font-family: 'Fredoka One', cursive;
+    font-size: 17px;
+    color: var(--nc, #FF6B6B);
+    margin-bottom: 4px;
+  }
+  .num-english {
+    font-size: 13px;
+    color: #888;
+    font-weight: 800;
+  }
+  .num-digit {
+    font-family: 'Fredoka One', cursive;
+    font-size: 38px;
+    color: var(--nc, #FF6B6B);
+    opacity: .12;
+    position: absolute;
+    bottom: -6px; right: 8px;
+    line-height: 1;
+  }
+
+  .prayer-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:10px; margin-bottom:20px;
+  }
+  .prayer-card {
+    background:white; border-radius:14px; padding:14px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:0 3px 10px rgba(0,0,0,.07); animation:popIn .4s ease both;
+  }
+  .prayer-emoji { font-size:28px; }
+  .prayer-name { font-family:'Fredoka One',cursive; font-size:17px; color:#333; }
+  .prayer-name-ar { font-size:15px; color:#888; text-align:right; direction:rtl; margin-bottom:2px; }
+  .prayer-time { font-size:12px; color:#888; font-weight:700; }
+
+  /* ── CLOCK GRID ── */
+  .clock-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+    gap:14px; margin-bottom:20px;
+  }
+  .clock-box {
+    background:white; border-radius:16px; padding:16px 12px; text-align:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.09); animation:popIn .5s ease both;
+  }
+  .clock-svg { display:block; margin:0 auto 10px; }
+  .clock-digital { font-family:'Fredoka One',cursive; font-size:20px; color:#333; margin-bottom:6px; }
+  .clock-answer {
+    background:#FFD93D; border-radius:8px; padding:8px 10px;
+    font-size:13px; font-weight:800; color:#333; display:none; margin-top:4px;
+    animation:popIn .3s ease; line-height:1.5;
+  }
+  .clock-answer .ar { font-size:16px; direction:rtl; text-align:right; color:#555; margin-top:4px; font-family:'Segoe UI','Arial',sans-serif; }
+  .reveal-btn {
+    background:linear-gradient(135deg,#FF6B6B,#FF8E53); color:white; border:none;
+    border-radius:10px; padding:7px 16px; font-family:'Nunito',sans-serif;
+    font-weight:800; font-size:12px; cursor:pointer; margin-top:6px; transition:transform .15s;
+  }
+  .reveal-btn:hover { transform:scale(1.05); }
+
+  /* ── FLASHCARDS ── */
+  .flashcard-area {
+    min-height:320px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .flashcard-scene {
+    width:320px; height:200px; perspective:800px;
+    margin-bottom:20px; cursor:pointer;
+  }
+  .flashcard-inner {
+    width:100%; height:100%; position:relative;
+    transform-style:preserve-3d; transition:transform .5s ease;
+  }
+  .flashcard-inner.flipped { transform:rotateY(180deg); }
+  .flashcard-face {
+    position:absolute; width:100%; height:100%; backface-visibility:hidden;
+    -webkit-backface-visibility:hidden; border-radius:20px;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:20px; box-shadow:0 8px 25px rgba(0,0,0,.13);
+  }
+  .flashcard-front { background:linear-gradient(135deg,#667eea,#764ba2); color:white; }
+  .flashcard-back  { background:linear-gradient(135deg,#f093fb,#f5576c); color:white; transform:rotateY(180deg); }
+  .card-emoji  { font-size:32px; margin-bottom:6px; }
+  .card-arabic { font-family:'Fredoka One',cursive; font-size:20px; margin-bottom:3px; }
+  .card-arabic-script { font-size:18px; opacity:.85; margin-bottom:3px; font-family:'Segoe UI','Arial',sans-serif; }
+  .card-hint   { font-size:13px; opacity:.8; }
+  .card-answer { font-family:'Fredoka One',cursive; font-size:18px; margin-bottom:4px; }
+  .card-note   { font-size:12px; opacity:.9; text-align:center; }
+
+  .fc-btn {
+    padding:10px 22px; border:none; border-radius:25px;
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:14px;
+    cursor:pointer; transition:all .2s;
+  }
+  .fc-btn-flip { background:linear-gradient(135deg,#4D96FF,#6B5BFF); color:white; }
+  .fc-btn-prev { background:#f0f0f0; color:#555; }
+  .fc-btn-next { background:linear-gradient(135deg,#6BCB77,#00b09b); color:white; }
+  .fc-btn:hover { transform:scale(1.06); box-shadow:0 4px 12px rgba(0,0,0,.15); }
+
+  .flashcard-controls { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .progress-bar-wrap { background:#f0f0f0; border-radius:20px; height:8px; width:280px; margin-bottom:10px; overflow:hidden; }
+  .progress-bar-fill { height:100%; background:linear-gradient(90deg,#FFD93D,#FF6B6B); border-radius:20px; transition:width .4s ease; }
+  .fc-counter { font-size:13px; color:#888; margin-bottom:16px; font-weight:700; }
+  .score-display { font-family:'Fredoka One',cursive; font-size:15px; color:#6BCB77; margin-bottom:6px; }
+  .flip-hint { font-size:12px; color:#aaa; margin-bottom:14px; animation:pulse 2s infinite; font-weight:700; }
+  @keyframes pulse { 0%,100%{opacity:.6;} 50%{opacity:1;} }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>⏰ Telling Time in Egyptian Arabic 🇪🇬</h1>
+  <p>🌟 Let's learn how Egyptians talk about time! يلا بينا! 🌟</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showSection('vocab',this)">📖 Vocab</button>
+  <button class="tab" onclick="showSection('numbers',this)">🔢 Numbers</button>
+  <button class="tab" onclick="showSection('time-units',this)">⏱️ Time Units</button>
+  <button class="tab" onclick="showSection('telling-time',this)">🕐 Telling Time</button>
+  <button class="tab" onclick="showSection('day-parts',this)">🌅 Parts of Day</button>
+  <button class="tab" onclick="showSection('phrases',this)">💬 Phrases</button>
+  <button class="tab" onclick="showSection('clocks',this)">🕰️ Clock Practice</button>
+  <button class="tab" onclick="showSection('flashcards',this)">🎴 Flashcards</button>
+</div>
+
+<div class="content">
+
+  <!-- ══ NUMBERS ══ -->
+  <div class="section" id="numbers">
+    <div class="section-title">🔢 Numbers 1 – 12</div>
+    <div class="tip-box">
+      💡 <strong>Why 1–12?</strong> These are the clock numbers! Knowing them means you can tell <em>any</em> time in Egyptian Arabic. Notice how Arabic numbers have a musical rhythm — they're fun to say out loud! 🎵
+    </div>
+    <div class="numbers-grid" id="numbers-grid"></div>
+    <div class="tip-box">
+      ⚠️ <strong>Special rule for 1:</strong> When saying "1 o'clock" use <strong>wahda</strong> (واحدة) — the feminine form — because "sa3a" (ساعة = hour) is a feminine word in Arabic. So: <em>e-sa3a wahda</em> ✅ not "wa7id"!
+    </div>
+    <div class="sub-title">🕐 Numbers in action — o'clock!</div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة واحدة بالظبط</div>
+      <div class="phrase-arabic">E-sa3a wahda bezapt</div>
+      <div class="phrase-eng">1 o'clock exactly</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة تلاتة بالظبط</div>
+      <div class="phrase-arabic">E-sa3a talta bezapt</div>
+      <div class="phrase-eng">3 o'clock exactly</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة سبعة بالظبط</div>
+      <div class="phrase-arabic">E-sa3a sab3a bezapt</div>
+      <div class="phrase-eng">7 o'clock exactly</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة اتناشر بالظبط</div>
+      <div class="phrase-arabic">E-sa3a itnashar bezapt</div>
+      <div class="phrase-eng">12 o'clock exactly</div>
+    </div>
+  </div>
+
+  <!-- ══ VOCAB ══ -->
+  <div class="section active" id="vocab">
+    <div class="section-title">📖 Key Questions & Words</div>
+    <div class="vocab-grid">
+      <div class="vocab-card">
+        <div class="arabic-script">الساعة</div>
+        <div class="franco">⏰ E-sa3a</div>
+        <div class="translation">The time / Clock / Watch</div>
+        <div class="phonetic">Said before telling the time: "e-sa3a…"</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">الساعة كام؟</div>
+        <div class="franco">❓ E-sa3a kam?</div>
+        <div class="translation">What time is it? / At what time?</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">كام ساعة؟</div>
+        <div class="franco">🕐 Kam sa3a?</div>
+        <div class="translation">How many hours? (duration)</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">قد إيه؟</div>
+        <div class="franco">📏 Ad eh?</div>
+        <div class="translation">How long?</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">دلوقتي</div>
+        <div class="franco">⚡ Delwa2ty</div>
+        <div class="translation">Now</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">امتى؟</div>
+        <div class="franco">❓ Emta?</div>
+        <div class="translation">When?</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">بدري</div>
+        <div class="franco">⏩ Badri</div>
+        <div class="translation">Early</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">متأخر</div>
+        <div class="franco">⏪ Mit2akhar</div>
+        <div class="translation">Late</div>
+      </div>
+    </div>
+    <div class="tip-box">
+      💡 <strong>Tip:</strong> "E-sa3a" (الساعة) literally means "the hour" but Egyptians say it before telling the time — like saying "the time is..." in English! It also means clock or watch depending on context.
+    </div>
+  </div>
+
+  <!-- ══ TIME UNITS ══ -->
+  <div class="section" id="time-units">
+    <div class="section-title">⏱️ Seconds, Minutes & Hours</div>
+
+    <div class="sub-title">⚡ Seconds</div>
+    <div class="vocab-grid">
+      <div class="vocab-card">
+        <div class="arabic-script">ثانية</div>
+        <div class="franco">💨 Sanya</div>
+        <div class="translation">A second</div>
+        <div class="phonetic">Also used casually as "wait!" or "hold on!"</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">ثانية واحدة</div>
+        <div class="franco">⏳ Sanya wahda</div>
+        <div class="translation">Just one second</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">ثواني</div>
+        <div class="franco">⏳ Sawani</div>
+        <div class="translation">Seconds (plural)</div>
+        <div class="phonetic">More commonly used as "wait / hold on"</div>
+      </div>
+    </div>
+
+    <div class="sub-title">⏰ Minutes</div>
+    <div class="vocab-grid">
+      <div class="vocab-card">
+        <div class="arabic-script">دقيقة</div>
+        <div class="franco">⏱️ De2ii2a</div>
+        <div class="translation">A minute (1 minute)</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">دقايق</div>
+        <div class="franco">⏱️ Da2ayi2</div>
+        <div class="translation">Minutes (3 to 10)</div>
+      </div>
+    </div>
+
+    <div class="sub-title">🕐 Hours</div>
+    <div class="vocab-grid">
+      <div class="vocab-card">
+        <div class="arabic-script">ساعة</div>
+        <div class="franco">⏰ Sa3a</div>
+        <div class="translation">An hour (1 hour, or after 10)</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">ساعتين</div>
+        <div class="franco">⏰⏰ Sa3tein</div>
+        <div class="translation">2 hours</div>
+        <div class="phonetic">Special dual form!</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">ساعات</div>
+        <div class="franco">⏰🔢 Sa3aat</div>
+        <div class="translation">Hours (3 to 10)</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      💡 <strong>Arabic number rule:</strong> Arabic uses different plural forms! 1 = singular, 2 = dual (special word), 3–10 = plural form, 11+ = back to singular! So: sa3a (1hr) → sa3tein (2hrs) → sa3aat (3–10hrs) → sa3a again (11hrs+)
+    </div>
+  </div>
+
+  <!-- ══ TELLING TIME ══ -->
+  <div class="section" id="telling-time">
+    <div class="section-title">🕐 How to Tell the Time</div>
+
+    <div class="tip-box">
+      💡 <strong>Key rule:</strong> Always say <strong>e-sa3a</strong> (الساعة) first, then the hour number! "Sa3a wahda" alone means <em>one hour</em> (duration). "E-sa3a wahda" means <em>it's 1 o'clock</em>. Big difference! Also — <strong>bezapt</strong> not bezabt!
+    </div>
+
+    <div class="sub-title">🍰 Fraction Words (key!)</div>
+    <div class="vocab-grid">
+      <div class="vocab-card">
+        <div class="arabic-script">نص</div>
+        <div class="franco">🕧 Noss</div>
+        <div class="translation">Half = 30 minutes</div>
+        <div class="phonetic">e.g. e-sa3a khamsa w noss = 5:30</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">تلت</div>
+        <div class="franco">⅓ Telt</div>
+        <div class="translation">Third = 20 minutes</div>
+        <div class="phonetic">e.g. e-sa3a talta w telt = 3:20</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">ربع</div>
+        <div class="franco">¼ Rob3</div>
+        <div class="translation">Quarter = 15 minutes</div>
+        <div class="phonetic">e.g. e-sa3a arba3a w rob3 = 4:15</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">إلا</div>
+        <div class="franco">➖ Illa</div>
+        <div class="translation">Minus / "to" (subtract)</div>
+        <div class="phonetic">e.g. e-sa3a khamsa illa rob3 = 4:45</div>
+      </div>
+      <div class="vocab-card">
+        <div class="arabic-script">بالظبط</div>
+        <div class="franco">🎯 Bezapt</div>
+        <div class="translation">Sharp / exactly / o'clock</div>
+        <div class="phonetic">e.g. e-sa3a setta bezapt = exactly 6:00</div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      💡 <strong>Numbers note:</strong> For the number 1, say <strong>wahda</strong> (feminine) not "wahid" — because sa3a (ساعة) is a feminine word! So: <em>e-sa3a wahda</em> = 1 o'clock.
+    </div>
+
+    <div class="sub-title">📝 Building Time — Correct Examples</div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة واحدة بالظبط ✅</div>
+      <div class="phrase-arabic">E-sa3a wahda bezapt</div>
+      <div class="phrase-eng">Exactly 1:00</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة اتنين و نص</div>
+      <div class="phrase-arabic">E-sa3a itnein w noss</div>
+      <div class="phrase-eng">2:30</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة تلاتة و ربع</div>
+      <div class="phrase-arabic">E-sa3a talta w rob3</div>
+      <div class="phrase-eng">3:15</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة أربعة و تلت</div>
+      <div class="phrase-arabic">E-sa3a arba3a w telt</div>
+      <div class="phrase-eng">4:20</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة خمسة إلا ربع</div>
+      <div class="phrase-arabic">E-sa3a khamsa illa rob3</div>
+      <div class="phrase-eng">4:45 (5 minus a quarter)</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة ستة و نص إلا خمسة</div>
+      <div class="phrase-arabic">E-sa3a setta w noss illa khamsa</div>
+      <div class="phrase-eng">6:25 (6:30 minus 5 min)</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة تسعة و عشرة</div>
+      <div class="phrase-arabic">E-sa3a tes3a w 3ashra</div>
+      <div class="phrase-eng">9:10</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة اتناشر بالظبط</div>
+      <div class="phrase-arabic">E-sa3a itnashar bezapt</div>
+      <div class="phrase-eng">Exactly 12:00</div>
+    </div>
+
+    <div class="tip-box">
+      ⚠️ <strong>Common mistake:</strong> "Sa3a wahda" (ساعة واحدة) = <em>one hour</em> (duration). "E-sa3a wahda" (الساعة واحدة) = <em>it's 1 o'clock</em>. Always use <strong>e-sa3a</strong> (الساعة) when telling time! And remember: <strong>keda</strong> كده (not "kede").
+    </div>
+  </div>
+
+  <!-- ══ PARTS OF DAY ══ -->
+  <div class="section" id="day-parts">
+    <div class="section-title">🌅 Parts of the Day</div>
+    <div class="tip-box">
+      🕌 <strong>Egyptian way:</strong> Egyptians traditionally use prayer times to describe periods of the day — not exact hours. It's cultural and poetic!
+    </div>
+    <div class="prayer-grid">
+      <div class="prayer-card">
+        <div class="prayer-emoji">🌌</div>
+        <div>
+          <div class="prayer-name-ar">الفجر</div>
+          <div class="prayer-name">El-fagr</div>
+          <div class="prayer-time">Dawn — 4:00 to 5:00 AM</div>
+        </div>
+      </div>
+      <div class="prayer-card">
+        <div class="prayer-emoji">🌅</div>
+        <div>
+          <div class="prayer-name-ar">الصبح</div>
+          <div class="prayer-name">E-sob7</div>
+          <div class="prayer-time">Morning — 6:00 to 11:00 AM</div>
+        </div>
+      </div>
+      <div class="prayer-card">
+        <div class="prayer-emoji">☀️</div>
+        <div>
+          <div class="prayer-name-ar">الضهر</div>
+          <div class="prayer-name">E-dohr</div>
+          <div class="prayer-time">Afternoon — 12:00 PM to 3:00 PM</div>
+        </div>
+      </div>
+      <div class="prayer-card">
+        <div class="prayer-emoji">🌤️</div>
+        <div>
+          <div class="prayer-name-ar">العصر</div>
+          <div class="prayer-name">El-3asr</div>
+          <div class="prayer-time">Late afternoon — 3:00 to 5:00 PM</div>
+        </div>
+      </div>
+      <div class="prayer-card">
+        <div class="prayer-emoji">🌇</div>
+        <div>
+          <div class="prayer-name-ar">المغرب</div>
+          <div class="prayer-name">El-maghrib</div>
+          <div class="prayer-time">Sunset / Evening — 5:00 to 7:00 PM</div>
+        </div>
+      </div>
+      <div class="prayer-card">
+        <div class="prayer-emoji">🌃</div>
+        <div>
+          <div class="prayer-name-ar">العشا</div>
+          <div class="prayer-name">El-3eisha</div>
+          <div class="prayer-time">Night prayer — 7:00 to 9:00 PM</div>
+        </div>
+      </div>
+      <div class="prayer-card">
+        <div class="prayer-emoji">🌙</div>
+        <div>
+          <div class="prayer-name-ar">بالليل</div>
+          <div class="prayer-name">Beliel</div>
+          <div class="prayer-time">At night — after sunset until ~3:00 AM</div>
+        </div>
+      </div>
+    </div>
+    <div class="tip-box">
+      🌙 <strong>No AM/PM in Egypt!</strong> Instead, context tells you: if it's dark → it's <strong>beliel</strong> (بالليل)! So 12am, 1am, 2am, 3am are all <em>beliel</em>. Even late evening like 10pm or 11pm = beliel. Egypt uses 12-hour time only.
+    </div>
+  </div>
+
+  <!-- ══ PHRASES ══ -->
+  <div class="section" id="phrases">
+    <div class="section-title">💬 Real Phrases Egyptians Use</div>
+
+    <div class="phrase-card">
+      <div class="phrase-script">لو سمحت، الساعة كام؟</div>
+      <div class="phrase-arabic">🙏 Law sama7t, e-sa3a kam?</div>
+      <div class="phrase-eng">Excuse me, what's the time?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">تقريبًا خمسة و نص</div>
+      <div class="phrase-arabic">🤔 Ta2riban khamsa w noss</div>
+      <div class="phrase-eng">I think it's around 5:30</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">إنت رايح امتى الجيم؟</div>
+      <div class="phrase-arabic">🏋️ Enta raye7 emta el gym?</div>
+      <div class="phrase-eng">When are you going to the gym?</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">هاروح بعد الضهر كده</div>
+      <div class="phrase-arabic">🌞 Harooh ba3d el dohr keda</div>
+      <div class="phrase-eng">I'll go in the afternoon (sometime)</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">أنا نمت متأخر على تلاتة بالليل</div>
+      <div class="phrase-arabic">😴 Ana nimt mit2akhar 3ala talata beliel</div>
+      <div class="phrase-eng">I slept late, around 3am</div>
+    </div>
+    <div class="phrase-card">
+      <div class="phrase-script">الساعة عشرة بالظبط</div>
+      <div class="phrase-arabic">🎯 E-sa3a 3ashara bezapt</div>
+      <div class="phrase-eng">It's exactly 10 o'clock</div>
+    </div>
+
+    <div class="tip-box">
+      💡 <strong>"Keda"</strong> (كده) means "like that" or "around that time" — very casual and common in Egyptian Arabic! And <strong>"ta2riban"</strong> (تقريبًا) means approximately.
+    </div>
+  </div>
+
+  <!-- ══ CLOCKS ══ -->
+  <div class="section" id="clocks">
+    <div class="section-title">🕰️ Clock Reading Practice</div>
+    <p style="font-size:14px;color:#888;margin-bottom:16px;font-weight:700;">Look at each clock, try to say the time in Egyptian Arabic (remember: start with <strong>e-sa3a</strong>!), then tap "Reveal" to check! 👇</p>
+    <div class="clock-grid" id="clock-grid"></div>
+  </div>
+
+  <!-- ══ FLASHCARDS ══ -->
+  <div class="section" id="flashcards">
+    <div class="section-title">🎴 Flashcard Practice</div>
+    <div class="flashcard-area">
+      <div class="score-display" id="fc-score">⭐ Score: 0 / 0</div>
+      <div class="fc-counter" id="fc-counter">Card 1 of 22</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="fc-progress" style="width:5%"></div>
+      </div>
+      <p class="flip-hint">👆 Tap the card to flip it!</p>
+      <div class="flashcard-scene" onclick="flipCard()">
+        <div class="flashcard-inner" id="fc-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="card-emoji" id="fc-emoji">⏰</div>
+            <div class="card-arabic" id="fc-arabic">Loading...</div>
+            <div class="card-arabic-script" id="fc-script"></div>
+            <div class="card-hint">Tap to see the answer</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="card-answer" id="fc-answer">Answer</div>
+            <div class="card-note" id="fc-note"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flashcard-controls">
+        <button class="fc-btn fc-btn-prev" onclick="prevCard()">⬅️ Prev</button>
+        <button class="fc-btn fc-btn-flip" onclick="flipCard()">🔄 Flip</button>
+        <button class="fc-btn fc-btn-next" onclick="nextCard()">Next ➡️</button>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button class="fc-btn" style="background:linear-gradient(135deg,#6BCB77,#00b09b);color:white;" onclick="markCorrect()">✅ Got it!</button>
+        <button class="fc-btn" style="background:linear-gradient(135deg,#FF6B6B,#FF8E53);color:white;" onclick="markWrong()">❌ Missed</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CLOCK DATA ── (added 12:00, 9:20, more o'clocks)
+const clockData = [
+  { time:'12:00', h:0,   m:0,   answer:'E-sa3a itnashar bezapt', ar:'الساعة اتناشر بالظبط', hint:'12 o\'clock sharp!' },
+  { time:'1:00',  h:30,  m:0,   answer:'E-sa3a wahda bezapt',    ar:'الساعة واحدة بالظبط', hint:'1 o\'clock — wahda (feminine)' },
+  { time:'3:00',  h:90,  m:0,   answer:'E-sa3a talta bezapt',    ar:'الساعة تلاتة بالظبط', hint:'3 o\'clock sharp' },
+  { time:'7:00',  h:210, m:0,   answer:'E-sa3a sab3a bezapt',    ar:'الساعة سبعة بالظبط',  hint:'7 o\'clock sharp' },
+  { time:'10:00', h:300, m:0,   answer:'E-sa3a 3ashara bezapt',  ar:'الساعة عشرة بالظبط',  hint:'10 o\'clock sharp' },
+  { time:'9:20',  h:270+10, m:120, answer:'E-sa3a tes3a w telt', ar:'الساعة تسعة و تلت',   hint:'9:20 → nine and a third' },
+  { time:'12:30', h:0+15,   m:180, answer:'E-sa3a itnashar w noss', ar:'الساعة اتناشر و نص', hint:'12:30 → twelve and a half' },
+  { time:'1:15',  h:30+7.5, m:90,  answer:'E-sa3a wahda w rob3', ar:'الساعة واحدة و ربع',  hint:'1:15 → one and a quarter' },
+  { time:'11:45', h:330+22.5, m:270, answer:'E-sa3a itnashar illa rob3', ar:'الساعة اتناشر إلا ربع', hint:'11:45 → twelve minus a quarter' },
+  { time:'2:45',  h:60+22.5,  m:270, answer:'E-sa3a talta illa rob3',    ar:'الساعة تلاتة إلا ربع', hint:'2:45 → three minus a quarter' },
+  { time:'3:10',  h:90+5,     m:60,  answer:'E-sa3a talta w 3ashra',     ar:'الساعة تلاتة و عشرة', hint:'3:10 → three and ten' },
+  { time:'4:50',  h:120+25,   m:300, answer:'E-sa3a khamsa illa 3ashra', ar:'الساعة خمسة إلا عشرة', hint:'4:50 → five minus ten' },
+  { time:'5:40',  h:150+20,   m:240, answer:'E-sa3a setta illa telt',    ar:'الساعة ستة إلا تلت',  hint:'5:40 → six minus twenty' },
+  { time:'6:25',  h:180+12.5, m:150, answer:'E-sa3a setta w noss illa khamsa', ar:'الساعة ستة و نص إلا خمسة', hint:'6:25 → six-thirty minus five' },
+  { time:'7:35',  h:210+17.5, m:210, answer:'E-sa3a sab3a w noss w khamsa',   ar:'الساعة سبعة و نص و خمسة',  hint:'7:35 → seven-thirty plus five' },
+];
+
+function drawClock(hDeg, mDeg, size) {
+  const cx=size/2, cy=size/2, r=size/2-4;
+  const hAngle=(hDeg-90)*Math.PI/180;
+  const mAngle=(mDeg-90)*Math.PI/180;
+  const hLen=r*.52, mLen=r*.72;
+  const hx=cx+Math.cos(hAngle)*hLen, hy=cy+Math.sin(hAngle)*hLen;
+  const mx=cx+Math.cos(mAngle)*mLen, my=cy+Math.sin(mAngle)*mLen;
+  let ticks='';
+  for(let i=0;i<12;i++){
+    const a=(i*30-90)*Math.PI/180;
+    const x1=cx+Math.cos(a)*(r-2), y1=cy+Math.sin(a)*(r-2);
+    const x2=cx+Math.cos(a)*(r-8), y2=cy+Math.sin(a)*(r-8);
+    ticks+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ddd" stroke-width="2"/>`;
+  }
+  return `<svg width="${size}" height="${size}" class="clock-svg">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFF9F0" stroke="#FFD93D" stroke-width="3"/>
+    ${ticks}
+    <line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+    <line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="3" fill="#333"/>
+  </svg>`;
+}
+
+function buildClocks() {
+  const grid = document.getElementById('clock-grid');
+  clockData.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'clock-box';
+    div.style.animationDelay = (i*0.05)+'s';
+    div.innerHTML = `
+      ${drawClock(c.h, c.m, 110)}
+      <div class="clock-digital">${c.time}</div>
+      <button class="reveal-btn" onclick="revealClock(${i},this)">👁️ Reveal</button>
+      <div class="clock-answer" id="ans-${i}">
+        <strong>${c.answer}</strong><br>
+        <div class="ar">${c.ar}</div>
+        <span style="font-size:11px;color:#666;">${c.hint}</span>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function revealClock(i, btn) {
+  const ans = document.getElementById('ans-'+i);
+  const visible = ans.style.display === 'block';
+  ans.style.display = visible ? 'none' : 'block';
+  btn.textContent = visible ? '👁️ Reveal' : '🙈 Hide';
+}
+
+// ── FLASHCARDS ──
+const flashcards = [
+  { emoji:'⏰', arabic:'E-sa3a', script:'الساعة', answer:'The time / Clock / Watch', note:'Said before telling the time' },
+  { emoji:'❓', arabic:'E-sa3a kam?', script:'الساعة كام؟', answer:'What time is it?', note:'Can also mean "at what time?"' },
+  { emoji:'⏱️', arabic:'Kam sa3a?', script:'كام ساعة؟', answer:'How many hours?', note:'Asking about duration' },
+  { emoji:'📏', arabic:'Ad eh?', script:'قد إيه؟', answer:'How long?', note:'General duration question' },
+  { emoji:'⚡', arabic:'Delwa2ty', script:'دلوقتي', answer:'Now', note:'Right now, this moment' },
+  { emoji:'❓', arabic:'Emta?', script:'امتى؟', answer:'When?', note:'Asking about time of event' },
+  { emoji:'💨', arabic:'Sanya', script:'ثانية', answer:'A second / Wait!', note:'Also used casually as "hold on!"' },
+  { emoji:'⏱️', arabic:'De2ii2a', script:'دقيقة', answer:'A minute', note:'One minute' },
+  { emoji:'⏰', arabic:'E-sa3a wahda', script:'الساعة واحدة', answer:'1 o\'clock', note:'E-sa3a first! Sa3a wahda alone = one hour (duration)' },
+  { emoji:'⏰⏰', arabic:'Sa3tein', script:'ساعتين', answer:'Two hours', note:'Special dual form in Arabic' },
+  { emoji:'🕧', arabic:'Noss', script:'نص', answer:'30 minutes / Half', note:'e-sa3a khamsa w noss = 5:30' },
+  { emoji:'¼', arabic:'Rob3', script:'ربع', answer:'15 minutes / Quarter', note:'e-sa3a arba3a w rob3 = 4:15' },
+  { emoji:'⅓', arabic:'Telt', script:'تلت', answer:'20 minutes / Third', note:'e-sa3a talta w telt = 3:20' },
+  { emoji:'➖', arabic:'Illa', script:'إلا', answer:'Minus / "to"', note:'e-sa3a khamsa illa rob3 = 4:45' },
+  { emoji:'🎯', arabic:'Bezapt', script:'بالظبط', answer:'Exactly / Sharp / O\'clock', note:'e-sa3a setta bezapt = exactly 6:00' },
+  { emoji:'⏩', arabic:'Badri', script:'بدري', answer:'Early', note:'' },
+  { emoji:'⏪', arabic:'Mit2akhar', script:'متأخر', answer:'Late', note:'' },
+  { emoji:'🌅', arabic:'E-sob7', script:'الصبح', answer:'Morning', note:'6:00 to 11:00 AM' },
+  { emoji:'☀️', arabic:'E-dohr', script:'الضهر', answer:'Afternoon', note:'12:00 PM to 3:00 PM' },
+  { emoji:'🌙', arabic:'Beliel', script:'بالليل', answer:'At night', note:'After sunset to ~3am — replaces AM!' },
+  { emoji:'🕐', arabic:'E-sa3a itnashar bezapt', script:'الساعة اتناشر بالظبط', answer:'12:00 exactly', note:'itnashar = twelve' },
+  { emoji:'🕘', arabic:'E-sa3a tes3a w telt', script:'الساعة تسعة و تلت', answer:'9:20', note:'tes3a = nine, telt = 20 min' },
+];
+
+let currentCard=0, isFlipped=false, score=0, total=0;
+
+function renderCard() {
+  const c = flashcards[currentCard];
+  document.getElementById('fc-inner').classList.remove('flipped');
+  isFlipped = false;
+  document.getElementById('fc-emoji').textContent = c.emoji;
+  document.getElementById('fc-arabic').textContent = c.arabic;
+  document.getElementById('fc-script').textContent = c.script || '';
+  document.getElementById('fc-answer').textContent = c.answer;
+  document.getElementById('fc-note').textContent = c.note;
+  document.getElementById('fc-counter').textContent = `Card ${currentCard+1} of ${flashcards.length}`;
+  document.getElementById('fc-progress').style.width = ((currentCard+1)/flashcards.length*100)+'%';
+  document.getElementById('fc-score').textContent = `⭐ Score: ${score} / ${total}`;
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('fc-inner').classList.toggle('flipped', isFlipped);
+}
+function nextCard() { currentCard=(currentCard+1)%flashcards.length; renderCard(); }
+function prevCard() { currentCard=(currentCard-1+flashcards.length)%flashcards.length; renderCard(); }
+function markCorrect() { score++; total++; nextCard(); }
+function markWrong() { total++; nextCard(); }
+
+// ── NUMBERS ──
+const numbers = [
+  { n:1,  franco:'Wa7da / Wa7id', script:'واحدة / واحد', en:'One',    note:'Wa7da (f) for clock — e-sa3a wa7da' },
+  { n:2,  franco:'Itnein',        script:'اتنين',          en:'Two'    },
+  { n:3,  franco:'Talta',         script:'تلاتة',          en:'Three'  },
+  { n:4,  franco:'Arba3a',        script:'أربعة',          en:'Four'   },
+  { n:5,  franco:'Khamsa',        script:'خمسة',           en:'Five'   },
+  { n:6,  franco:'Setta',         script:'ستة',            en:'Six'    },
+  { n:7,  franco:'Sab3a',         script:'سبعة',           en:'Seven'  },
+  { n:8,  franco:'Tamanya',       script:'تمانية',         en:'Eight'  },
+  { n:9,  franco:'Tes3a',         script:'تسعة',           en:'Nine'   },
+  { n:10, franco:'3ashara',       script:'عشرة',           en:'Ten'    },
+  { n:11, franco:'7idashar',      script:'حداشر',          en:'Eleven' },
+  { n:12, franco:'Itnashar',      script:'اتناشر',         en:'Twelve' },
+];
+
+const numColors = [
+  '#FF6B6B','#FF8E53','#FFD93D','#6BCB77',
+  '#4D96FF','#9B59B6','#FF6B6B','#00b09b',
+  '#FF8E53','#4D96FF','#6BCB77','#FF6B6B'
+];
+
+function buildNumbers() {
+  const grid = document.getElementById('numbers-grid');
+  numbers.forEach((num, i) => {
+    const col = numColors[i];
+    const div = document.createElement('div');
+    div.className = 'num-card';
+    div.style.cssText = `--nc:${col}; animation-delay:${i*0.05}s;`;
+    div.innerHTML = `
+      <div class="num-badge">${num.n}</div>
+      <div class="num-arabic-script">${num.script}</div>
+      <div class="num-franco">${num.franco}</div>
+      <div class="num-english">${num.en}</div>
+      ${num.note ? `<div style="font-size:11px;color:#aaa;margin-top:5px;font-weight:700;line-height:1.4;">${num.note}</div>` : ''}
+      <div class="num-digit">${num.n}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+buildNumbers();
+buildClocks();
+renderCard();
+</script>
+</body>
+</html>
